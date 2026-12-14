@@ -1,0 +1,33 @@
+# Chequeos de cordura con conocimiento futbolístico de 2015/16.
+# Escritos ANTES de ver los resultados del modelo (para no hacer trampa).
+# expect_any: alcanza con que aparezcan `min_found` de estos en el top-k.
+# Los nombres se comparan como substring sin tildes ("Kanté" ~ "kante").
+
+checks:
+  - query: volante que recupere muchas pelotas y haga muchas entradas
+    expect_any: [Kanté, Casemiro, Arturo Vidal, Nainggolan, Gabi]
+    k: 20
+
+  - query: delantero goleador
+    expect_any: [Luis Suárez, Lewandowski, Higuaín, Cristiano Ronaldo, Aubameyang, Harry Kane, Vardy, Agüero]
+    min_found: 3
+    k: 15
+
+  - query: jugador que regatee mucho
+    expect_any: [Neymar, Messi, Douglas Costa, Hazard, Ribéry, Coman, Adama Traoré, Sofiane Boufal]
+    min_found: 2
+    k: 20
+
+  - query: que cree muchas ocasiones de gol para sus compañeros
+    expect_any: [Özil, Messi, Neymar, Mkhitaryan, De Bruyne, Dimitri Payet, James Rodríguez, Christian Eriksen]
+    min_found: 2
+    k: 20
+
+  - query: un nueve que llegue mucho al gol
+    expect_any: [Luis Suárez, Lewandowski, Higuaín, Cristiano Ronaldo, Agüero]
+    min_found: 2
+    k: 15
+
+  - query: lateral que tire muchos centros
+    expect_any: [Marcelo, Alaba, Jordi Alba, Kolarov, Philipp Lahm, Dani Alves, Lichtsteiner, Aleix Vidal, Juanfran, Ricardo Rodríguez]
+    k: 20

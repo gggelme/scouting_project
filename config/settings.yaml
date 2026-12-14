@@ -1,0 +1,45 @@
+# =============================================================================
+# Configuración general del proyecto.
+# Todo lo que sea "dato de contexto" (qué liga, qué temporada, qué umbrales)
+# vive acá, no en el código.
+# =============================================================================
+
+# Proveedor de datos activo. Tiene que existir en scouting/data/registry.py
+provider: statsbomb
+
+providers:
+  statsbomb:
+    base_url: https://raw.githubusercontent.com/statsbomb/open-data/master/data
+    max_workers: 8          # descargas en paralelo
+    keep_raw: false         # true = guarda los JSON crudos (~3 MB por partido, ~5 GB en total)
+    competitions:
+      - { competition_id: 2,  season_id: 27, name: Premier League }
+      - { competition_id: 11, season_id: 27, name: La Liga }
+      - { competition_id: 12, season_id: 27, name: Serie A }
+      - { competition_id: 7,  season_id: 27, name: Ligue 1 }
+      # OJO: de la Bundesliga 2015/16 StatsBomb solo publicó los 34 partidos del
+      # Leverkusen (el resto de los equipos aparece 2 veces). Incluirla sesga el
+      # pool: solo jugadores del Leverkusen llegan al mínimo de minutos.
+      # - { competition_id: 9,  season_id: 27, name: 1. Bundesliga }
+
+paths:
+  data_dir: data            # relativo a la raíz del proyecto
+
+features:
+  # Fecha de referencia para calcular edad (si hay metadatos de nacimiento).
+  season_reference_date: "2016-01-01"
+  # Suavizado bayesiano de porcentajes: cuántos "intentos ficticios" con la
+  # media de la liga se suman a cada jugador. Evita que alguien con 2/2 regates
+  # tenga 100% de efectividad.
+  shrinkage_attempts: 10
+
+query:
+  parser: auto              # auto | embedding | keyword  (auto = embedding si está instalado)
+  embedding_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  similarity_threshold: 0.55 # por debajo de esto, una frase no se asocia a ninguna feature
+
+recommender:
+  min_minutes: 900          # pool elegible: ~10 partidos completos
+  aggregation: geometric    # geometric (castiga puntos débiles) | mean
+  percentile_scope: pool    # pool (contra todos) | role (contra su mismo rol)
+  top_k: 15

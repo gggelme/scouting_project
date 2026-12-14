@@ -1,0 +1,44 @@
+[project]
+name = "scouting"
+version = "0.1.0"
+description = "Scouting de fútbol: recomendación de jugadores a partir de consultas en lenguaje natural"
+readme = "README.md"
+authors = [
+    { name = "gggelme", email = "gelmettisantiago@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "pyyaml>=6.0.4",
+    "rich>=15.0.0",
+    "tqdm>=4.70.1",
+    "typer>=0.29.3",
+]
+
+[project.scripts]
+scouting = "scouting:main"
+
+[project.optional-dependencies]
+embeddings = [
+    "sentence-transformers>=6.3.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.11.2",
+    "pytest>=9.2.0",
+]
+ui = [
+    "streamlit>=1.68.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,252 @@
+# =============================================================================
+# Catálogo semántico: conecta el lenguaje del usuario con columnas de la tabla
+# player_season. Es el archivo que más vas a tocar para mejorar el parser.
+#
+# Por cada feature:
+#   label         Nombre para mostrar.
+#   keywords      Disparadores para el parser por palabras clave (dirección base: ALTO).
+#                 Se escriben sin tildes. "*" al final = prefijo ("regat*" matchea
+#                 "regatea", "regateador"). Varias palabras = todas deben aparecer.
+#   keywords_low  Disparadores que ya implican BAJO ("joven" -> edad baja).
+#   phrases       Frases de ejemplo para el parser por embeddings (dirección ALTO).
+#   phrases_low   Frases que implican BAJO.
+#   requires      Columna que tiene que existir (si no, se avisa que no está disponible).
+#
+# REGLA: las frases y keywords NO llevan negaciones ("poco", "no"). La dirección
+# se invierte si en la frase del usuario aparece un modificador de negación
+# (ver `modifiers.low`): "pierde la pelota" + "poco" -> pérdidas BAJAS.
+# =============================================================================
+
+modifiers:
+  low: [poco, poca, pocos, pocas, "no", nunca, jamas, bajo, baja, bajos, bajas, menos, sin, escaso, escasa, rara]
+  # Expresiones que contienen una negación pero NO niegan ("trabajador sin la pelota")
+  not_negation: [sin la pelota, sin pelota, sin el balon, sin balon, no solo]
+  important: [sobre todo, principalmente, fundamental, clave, imprescindible, prioridad, importante, esencial]
+
+stopwords: [un, una, unos, unas, el, la, los, las, de, del, al, a, en, jugador, jugadores, busco, buscame,
+            quiero, necesito, que, sea, es, alguien, tipo, perfil, me, interesa, haya, tenga, con, se, lo, le]
+
+roles:
+  GK: [arquero*, portero*, guardameta*, golero*]
+  CB: [defensor central, defensa central, defensores centrales, marcador central, zaguero*, central*, stopper]
+  FB: [lateral*, carriler*, marcador de punta, wing back]
+  DM: [volante central, volante de marca, volante defensivo, mediocentro defensivo, mediocampista defensivo,
+       pivote*, contencion, cinco]
+  CM: [volante mixto, volante interno, box to box, interior*, mediocentro*, centrocampista*, ocho]
+  AM: [enganche*, mediapunta*, media punta, volante ofensivo, mediocampista ofensivo, diez]
+  W: [extremo*, winger*, wing, puntero*, volante por afuera, volante externo]
+  ST: [delantero centro, centrodelantero*, delantero*, nueve, ariete*, punta, nueve de area]
+
+# Palabras genéricas que abarcan varios roles
+role_groups:
+  defensor*: [CB, FB]
+  defensa: [CB, FB]
+  mediocampista*: [DM, CM, AM]
+  volante*: [DM, CM, AM]
+  atacante*: [AM, W, ST]
+
+competitions:
+  Premier League: [premier*, liga inglesa, inglaterra, futbol ingles, epl]
+  La Liga: [laliga, liga espanola, espana, futbol espanol]
+  1. Bundesliga: [bundesliga, liga alemana, alemania, futbol aleman]
+  Serie A: [serie a, calcio, liga italiana, italia, futbol italiano]
+  Ligue 1: [ligue 1, liga francesa, francia, futbol frances]
+
+# Conceptos que la gente pide pero que NO se pueden medir con datos de eventos.
+unsupported:
+  - keywords: [rapid*, velo*, veloz, pique, sprint*]
+    message: "La velocidad no se puede medir con datos de eventos (haría falta tracking)."
+  - keywords: [altura, estatura, fisico, fisicamente, corpulent*]
+    message: "No hay datos físicos (altura, peso) en esta fuente."
+  - keywords: [precio, barato, caro, valor, salario, sueldo, contrato]
+    message: "No hay datos de mercado (valor, salario, contrato) en esta fuente."
+  - keywords: [zurdo, diestro, pierna habil, perfil cambiado]
+    message: "Pie hábil todavía no está calculado como feature."
+
+features:
+  minutes:
+    label: Minutos jugados
+    keywords: [minutos, titular*, continuidad, rodaje, jug* tiempo, jug* partidos, jug* mucho, jug* poco, regularidad, regular]
+    phrases: [jugó muchos minutos, es titular habitual, tuvo mucha continuidad, jugó mucho tiempo, disputó muchos partidos]
+
+  age:
+    label: Edad
+    requires: age
+    keywords: [edad, veteran*, experiencia, experimentad*]
+    keywords_low: [joven*, pibe*, juvenil*, promesa*, proyeccion]
+    phrases: [es veterano, tiene mucha experiencia, es un jugador mayor]
+    phrases_low: [es joven, es un pibe, tiene proyección, es una promesa]
+
+  dribbles_p90:
+    label: Regates intentados /90
+    keywords: [regat*, gambet*, dribl*, encar*, desequilibr*, uno contra uno, 1 vs 1, mano a mano]
+    phrases: [regatea mucho, gambetea, encara a los rivales, intenta regates, desequilibra en el uno contra uno]
+
+  dribble_success_pct:
+    label: "% regates exitosos"
+    keywords: [regat* bien, regat* efectiv*, regat* exito*, gambet* bien, gambet* efectiv*, gan* uno contra uno]
+    phrases: [regatea con efectividad, sus regates salen bien, gana los uno contra uno]
+
+  ball_loss_pct:
+    label: "% acciones que terminan en pérdida"
+    keywords: [pierd* pelota*, pierd* balon*, pierd* bola, perdid*, le rob* pelota, le rob* balon, le rob*, descuidad*]
+    keywords_low: [cuid* pelota, cuid* balon, segur* pelota, segur* balon, protej* pelota, protej* balon]
+    phrases: [pierde la pelota, le roban el balón, comete pérdidas, es descuidado con el balón]
+    phrases_low: [cuida la pelota, es seguro con el balón, protege bien el balón]
+
+  np_goals_p90:
+    label: Goles (sin penales) /90
+    keywords: [gol, goleador*, anot*, convierte, convierta, artiller*, marc* gol, hac* gol]
+    phrases: [hace goles, es goleador, convierte goles, anota]
+
+  npxg_p90:
+    label: npxG /90
+    keywords: [xg, goles esperados, situaciones de gol, llega* gol, ocasiones claras]
+    phrases: [llega a posiciones de gol, tiene situaciones claras de gol, genera remates peligrosos]
+
+  finishing_p90:
+    label: Goles por encima de lo esperado /90
+    keywords: [defin*, finaliz*, pegada, letal, punteria, efectiv* arco]
+    phrases: [define bien, es letal frente al arco, convierte más de lo esperado, tiene buena definición]
+
+  shots_p90:
+    label: Remates /90
+    keywords: [remat*, dispar*, tir* arco, pate* arco, pate* mucho]
+    phrases: [remata al arco, patea al arco, dispara desde lejos]
+
+  xa_p90:
+    label: xA (asistencias esperadas) /90
+    keywords: [crea* ocasion*, crea* chance*, gener* ocasion*, gener* chance*, creativ*, xa, asistencias esperadas, gener* juego, crea* juego]
+    phrases: [crea ocasiones de gol, genera chances para sus compañeros, es creativo]
+
+  key_passes_p90:
+    label: Pases clave /90
+    keywords: [pase* clave*, ultimo pase, pase* gol, pase* remate]
+    phrases: [da pases clave, da el último pase, deja a sus compañeros de cara al gol]
+
+  assists_p90:
+    label: Asistencias /90
+    keywords: [asist*, asistidor*]
+    phrases: [da asistencias, es asistidor]
+
+  progressive_passes_p90:
+    label: Pases progresivos /90
+    keywords: [pase* progresiv*, pase* adelante, pase* vertical*, romp* lineas, verticalidad, vertical]
+    phrases: [da pases progresivos, rompe líneas con el pase, juega vertical]
+
+  progressive_carries_p90:
+    label: Conducciones progresivas /90
+    keywords: [conduc*, conduct*, llev* pelota, llev* balon, avanz* pelota, avanz* balon, trasl*, progres* pelota, progres* balon]
+    phrases: [conduce la pelota hacia adelante, progresa con el balón en los pies, lleva la pelota al ataque]
+
+  pass_completion_pct:
+    label: "% pases completados"
+    keywords: [precision* pase*, precis*, pase* precis*, pase* segur*, efectiv* pase*, pase* complet*, pasador*, buen pase, buen* pie]
+    phrases: [tiene buena precisión en el pase, completa sus pases, es un pasador seguro]
+
+  passes_p90:
+    label: Pases /90
+    keywords: [particip*, toc* pelota, toc* balon, volumen de pase, asoci*, cantidad de pases, muchos pases]
+    phrases: [participa mucho del juego, toca mucho la pelota, se asocia con sus compañeros, da muchos pases]
+
+  long_passes_p90:
+    label: Pases largos /90
+    keywords: [pase* larg*, cambio* frente, juego largo, pelota* larga*, balon* larg*]
+    phrases: [da pases largos, hace cambios de frente, juega en largo]
+
+  long_pass_completion_pct:
+    label: "% pases largos completados"
+    keywords: [pase* larg* precis*, precis* pase* larg*, buen* pase* larg*, pase* larg* bien]
+    phrases: [tiene buen pase largo, sus pases largos llegan, es preciso en el juego largo]
+
+  crosses_p90:
+    label: Centros /90
+    keywords: [centr*, tir* centros]
+    phrases: [tira centros, centra desde la banda, pone centros al área]
+
+  through_balls_p90:
+    label: Pases filtrados /90
+    keywords: [pase* filtrad*, filtr*, pase* hueco, pase* espacio, pase* espalda]
+    phrases: [da pases filtrados, filtra pases a los delanteros, mete pases al espacio]
+
+  passes_into_box_p90:
+    label: Pases al área /90
+    keywords: [pase* area, pone* pelota* area, met* pelota* area]
+    phrases: [mete pases al área, pone la pelota en el área]
+
+  box_receptions_p90:
+    label: Recepciones en el área /90
+    keywords: [area, pis* area, presencia area, recib* area, dentro area, juego de area]
+    phrases: [pisa el área, recibe dentro del área, tiene presencia en el área]
+
+  tackles_p90:
+    label: Entradas /90
+    keywords: [entrad*, quit*, barrid*, tackle*]
+    phrases: [hace entradas, quita pelotas con entradas, va al piso]
+
+  tackle_success_pct:
+    label: "% entradas ganadas"
+    keywords: [gan* entrad*, entrad* exito*, entrad* efectiv*, entrad* limpi*, quit* efectiv*]
+    phrases: [gana sus entradas, es efectivo en el quite]
+
+  interceptions_p90:
+    label: Intercepciones /90
+    keywords: [intercep*, cort* pase*, cort* lineas, anticip*, lectura, lee juego, lee bien]
+    phrases: [intercepta pases, anticipa bien, corta líneas de pase, lee bien el juego]
+
+  defensive_actions_p90:
+    label: Acciones defensivas /90
+    keywords: [recuper*, rob* pelota*, rob* balon*, defiend*, defensiv*, marc*, aporte defensivo]
+    phrases: [recupera muchas pelotas, roba balones, defiende bien, aporta en defensa]
+
+  pressures_p90:
+    label: Presiones /90
+    keywords: [presion*, intens*, sacrific*, pressing, despliegue, trabajador*, corre*]
+    phrases: [presiona mucho, es intenso, tiene despliegue, es sacrificado sin pelota]
+
+  high_press_share:
+    label: "% presiones en último tercio"
+    keywords: [presion* alt*, presion* arriba, presion* adelante, presion* salida, pressing alto, presion* tras perdida]
+    phrases: [presiona arriba, presiona la salida rival, hace pressing alto]
+
+  aerial_win_pct:
+    label: "% duelos aéreos ganados"
+    keywords: [aere*, cabez*, cabece*, juego aereo, por arriba]
+    phrases: [gana duelos aéreos, es fuerte en el juego aéreo, cabecea bien, domina por arriba]
+
+  clearances_p90:
+    label: Despejes /90
+    keywords: [despej*, rechaz*]
+    phrases: [despeja pelotas, rechaza centros]
+
+  dribbled_past_p90:
+    label: Veces que lo eludieron /90
+    keywords: [lo pas*, lo elud*, lo super*, lo desbord*, lo gambet*, lo regat*, elud*, desbordad*]
+    phrases: [lo pasan en el uno contra uno, lo superan con regates, lo eluden fácilmente]
+
+  fouls_committed_p90:
+    label: Faltas cometidas /90
+    keywords: [falt*, infraccion*, comet* falt*]
+    phrases: [comete faltas, es faltero, hace muchas infracciones]
+
+  fouls_won_p90:
+    label: Faltas recibidas /90
+    keywords: [recib* falt*, le hac* falt*, le hag* falt*, le comet* falt*, provoc* falt*, fuerz* falt*, sac* falt*, gan* falt*]
+    phrases: [le hacen faltas, recibe faltas, provoca faltas]
+
+  cards_p90:
+    label: Tarjetas /90
+    keywords: [tarjet*, amonest*, expuls*, indisciplin*]
+    keywords_low: [disciplinad*, leal]
+    phrases: [le sacan tarjetas, es indisciplinado, lo amonestan]
+    phrases_low: [es disciplinado, juega limpio]
+
+  npxg_xa_p90:
+    label: npxG + xA /90
+    keywords: [contribuc* ofensiv*, peso ofensivo, aport* ofensiv*, aport* ataque, decisivo, determinante, peligro*, ofensiv*]
+    phrases: [aporta mucho en ataque, es decisivo en ataque, genera peligro]
+
+  save_pct:
+    label: "% atajadas"
+    keywords: [ataj*, salvad*, parad*, ataja*]
+    phrases: [ataja mucho, hace buenas atajadas, salva goles]

@@ -1,0 +1,134 @@
+# =============================================================================
+# Set de consultas etiquetadas a mano ("gold standard") para evaluar el PARSER.
+#
+# Para cada consulta escribimos lo que un humano entiende que se pidió:
+#   expected: {feature: high|low}
+#   roles / competitions: filtros esperados (opcional)
+#
+# Reglas para que el set sirva:
+# - Incluir paráfrasis que NO usan las palabras del catálogo (ahí se ve si el
+#   embedding aporta algo sobre las keywords).
+# - Incluir negaciones ("que no pierda") y consultas con cosas no medibles.
+# - No "entrenar" mirando este set: si ajustás el catálogo para que pase un
+#   caso, agregá otro caso nuevo parecido. Si no, la métrica se infla.
+#   (Lo ideal: separar en dev/test, igual que en ML.)
+# =============================================================================
+
+queries:
+  - query: Un jugador que haya jugado mucho tiempo, sea joven y regatee mucho y pierda poco balón
+    expected: {minutes: high, age: low, dribbles_p90: high, ball_loss_pct: low}
+
+  - query: Busco un lateral de la Premier que tire buenos centros y que no lo pasen fácil
+    roles: [FB]
+    competitions: [Premier League]
+    expected: {crosses_p90: high, dribbled_past_p90: low}
+
+  - query: un nueve goleador que cabecee bien
+    roles: [ST]
+    expected: {np_goals_p90: high, aerial_win_pct: high}
+
+  - query: volante central que intercepte mucho y sobre todo que cuide la pelota
+    roles: [DM]
+    expected: {interceptions_p90: high, ball_loss_pct: low}
+
+  - query: extremo desequilibrante que genere ocasiones para sus compañeros
+    roles: [W]
+    expected: {dribbles_p90: high, xa_p90: high}
+
+  - query: central con buena salida, que rompa líneas con pases
+    roles: [CB]
+    expected: {progressive_passes_p90: high}
+
+  - query: delantero que defina bien y patee mucho al arco
+    roles: [ST]
+    expected: {finishing_p90: high, shots_p90: high}
+
+  - query: un enganche que dé pases filtrados y asistencias
+    roles: [AM]
+    expected: {through_balls_p90: high, assists_p90: high}
+
+  - query: mediocampista que presione arriba y recupere pelotas
+    roles: [DM, CM, AM]
+    expected: {high_press_share: high, defensive_actions_p90: high}
+
+  - query: arquero que ataje mucho
+    roles: [GK]
+    expected: {save_pct: high}
+
+  - query: un jugador de la Serie A que no haga faltas y que no vea tarjetas
+    competitions: [Serie A]
+    expected: {fouls_committed_p90: low, cards_p90: low}
+
+  - query: extremo que le hagan muchas faltas y que conduzca hacia adelante
+    roles: [W]
+    expected: {fouls_won_p90: high, progressive_carries_p90: high}
+
+  - query: interior con mucha precisión en el pase y que participe del juego
+    roles: [CM]
+    expected: {pass_completion_pct: high, passes_p90: high}
+
+  - query: defensor que gane por arriba y despeje
+    roles: [CB, FB]
+    expected: {aerial_win_pct: high, clearances_p90: high}
+
+  - query: un delantero rápido que pise el área
+    roles: [ST]
+    expected: {box_receptions_p90: high}
+
+  # --- paráfrasis: no usan el vocabulario literal del catálogo ---------------
+  - query: un tipo que se saque rivales de encima con facilidad
+    expected: {dribbles_p90: high}
+
+  - query: que no regale la pelota
+    expected: {ball_loss_pct: low}
+
+  - query: un pibe con mucha llegada al gol
+    expected: {age: low, npxg_p90: high}
+
+  - query: que meta el último pase y deje a los delanteros mano a mano con el arquero
+    expected: {key_passes_p90: high, through_balls_p90: high}
+
+  - query: un volante que muerda en la mitad de la cancha
+    roles: [DM, CM, AM]
+    expected: {defensive_actions_p90: high}
+
+  - query: un central que se imponga en el juego aéreo y que lea bien las jugadas
+    roles: [CB]
+    expected: {aerial_win_pct: high, interceptions_p90: high}
+
+  - query: lateral que pase al ataque llevando la pelota
+    roles: [FB]
+    expected: {progressive_carries_p90: high}
+
+  - query: delantero que no desperdicie las chances que tiene
+    roles: [ST]
+    expected: {finishing_p90: high}
+
+  - query: un jugador muy trabajador sin la pelota
+    expected: {pressures_p90: high}
+
+  - query: que tenga buen pie y sea titular indiscutido
+    expected: {pass_completion_pct: high, minutes: high}
+
+  - query: extremo de la liga española que encare y tire centros
+    roles: [W]
+    competitions: [La Liga]
+    expected: {dribbles_p90: high, crosses_p90: high}
+
+  - query: un mediapunta con gol y que haga jugar al equipo
+    roles: [AM]
+    expected: {np_goals_p90: high, passes_p90: high}
+
+  - query: delantero de la Bundesliga, más de 2000 minutos, que convierta
+    roles: [ST]
+    competitions: [1. Bundesliga]
+    min_minutes: 2000
+    expected: {np_goals_p90: high}
+
+  - query: un contención que casi nunca pierda la pelota y que juegue largo
+    roles: [DM]
+    expected: {ball_loss_pct: low, long_passes_p90: high}
+
+  - query: un atacante con mucho peso ofensivo y disciplinado
+    roles: [AM, W, ST]
+    expected: {npxg_xa_p90: high, cards_p90: low}

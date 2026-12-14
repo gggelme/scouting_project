@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Datos (se regeneran con `uv run scouting ingest` + `build-features`)
+data/*
+# ...salvo los metadatos externos cargados a mano
+!data/external/
+data/external/*
+!data/external/player_metadata.csv
+
+.pytest_cache/
+.ipynb_checkpoints/
